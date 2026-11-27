@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Newtoneando · Física I</title>
+  <meta name="description" content="Guía de estudio de Física I (UTN-FRT): teoría por unidad, trabajos prácticos con respuestas, parciales resueltos paso a paso y simuladores 2D y 3D de cinemática, dinámica, energía, choques, estática, rígido, oscilaciones, ondas, fluidos y óptica.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231d5fd6'/%3E%3Cstop offset='1' stop-color='%23c2410c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='white' font-family='Georgia,serif' font-style='italic'%3EF%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/newton.css">
+</head>
+<body>
+  <a class="skip" href="#app">Saltar al contenido</a>
+  <header class="top">
+    <div class="top-in">
+      <button type="button" id="menu-btn" class="menu-btn" aria-label="Abrir o cerrar el índice" aria-controls="side">☰</button>
+      <a class="brand" href="#/"><span class="brand-mark" aria-hidden="true">F</span><span>Newtoneando</span></a>
+      <span class="top-sub">Física I · UTN-FRT</span>
+      <div class="me-wrap">
+        <button type="button" id="me-btn" class="theme-btn me-btn" aria-label="Apoyá el proyecto en GitHub" title="Apoyá el proyecto en GitHub" aria-expanded="false" aria-controls="me-pop">♥</button>
+        <div id="me-pop" class="me-pop" hidden>
+          <p class="me-t">Hecha por <a href="https://github.com/Juampy7" target="_blank" rel="noopener">@Juampy7</a></p>
+          <p class="me-s">¿Te sirvió la guía? Apoyala en GitHub:</p>
+          <a class="gh-btn" href="https://github.com/Juampy7/Newtoneando" target="_blank" rel="noopener"><span aria-hidden="true">★</span> Dejale una estrella al repo</a>
+          <a class="gh-btn" href="https://github.com/Juampy7" target="_blank" rel="noopener"><span aria-hidden="true">＋</span> Seguí a @Juampy7</a>
+          <p class="me-r">Repositorio: <a href="https://github.com/Juampy7/Newtoneando" target="_blank" rel="noopener">Juampy7/Newtoneando</a></p>
+        </div>
+      </div>
+      <button type="button" id="theme-btn" class="theme-btn" aria-label="Cambiar entre tema claro y oscuro" title="Tema claro u oscuro">◐</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav id="side" class="side" aria-label="Índice de la materia"></nav>
+    <div id="side-shade" class="side-shade" aria-hidden="true"></div>
+    <div class="content">
+      <main id="app" tabindex="-1">
+        <noscript><p style="padding:2rem">Esta guía necesita JavaScript para mostrar las lecciones, los simuladores y los cuestionarios.</p></noscript>
+      </main>
+      <footer class="foot">
+        <div class="gh">
+          <p class="gh-t">¿Te sirvió la guía? Apoyala en GitHub</p>
+          <div class="gh-btns">
+            <a class="gh-btn" href="https://github.com/Juampy7/Newtoneando" target="_blank" rel="noopener"><span aria-hidden="true">★</span> Dejale una estrella al repo</a>
+            <a class="gh-btn" href="https://github.com/Juampy7" target="_blank" rel="noopener"><span aria-hidden="true">＋</span> Seguí a @Juampy7</a>
+          </div>
+          <p class="gh-r">Repositorio: <a href="https://github.com/Juampy7/Newtoneando" target="_blank" rel="noopener">github.com/Juampy7/Newtoneando</a> · Parte de <a href="https://utn-ando.github.io/" target="_blank" rel="noopener">UTN Ando</a></p>
+        </div>
+        <p>Guía de estudio no oficial de Física I (UTN-FRT), armada con el programa, la teoría, los trabajos prácticos y los parciales de la cátedra. El progreso se guarda solo en este navegador.</p>
+      </footer>
+    </div>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="js/math.js"></script>
+  <script src="js/content/_helpers.js"></script>
+  <!-- Lecciones -->
+  <script src="js/content/l-vectores.js"></script>
+  <script src="js/content/l-cinematica.js"></script>
+  <script src="js/content/l-dinamica.js"></script>
+  <script src="js/content/l-energia.js"></script>
+  <script src="js/content/l-sistemas.js"></script>
+  <script src="js/content/l-estatica.js"></script>
+  <script src="js/content/l-rigido.js"></script>
+  <script src="js/content/l-oscilaciones.js"></script>
+  <script src="js/content/l-ondas.js"></script>
+  <script src="js/content/l-fluidos.js"></script>
+  <script src="js/content/l-optica.js"></script>
+  <!-- Trabajos prácticos y exámenes -->
+  <script src="js/content/tp-p1.js"></script>
+  <script src="js/content/tp-p2.js"></script>
+  <script src="js/content/tp-fin.js"></script>
+  <script src="js/content/ex-p1.js"></script>
+  <script src="js/content/ex-p2.js"></script>
+  <script src="js/content/ex-fin.js"></script>
+  <script src="js/content/ex-extra.js"></script>
+  <script src="js/content/glosario.js"></script>
+  <script src="js/content/paginas.js"></script>
+  <!-- Simuladores -->
+  <script src="js/labs/core.js"></script>
+  <script src="js/labs/labs-p1.js"></script>
+  <script src="js/labs/labs-p2.js"></script>
+  <script src="js/labs/labs-fin.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
