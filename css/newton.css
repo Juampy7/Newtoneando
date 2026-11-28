@@ -1,5 +1,8 @@
 /* ===================== Newtoneando: agregados a la base de estilos ===================== */
-body { background-color: var(--bg); background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: 24px 24px; }
+body { background-color: var(--bg); background-image: radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in srgb, var(--accent, #1d5fd6) 10%, transparent), transparent); background-attachment: fixed; }
+.gracias { max-width: 70ch; margin: 14px auto 0; font-size: .86rem; }
+.gracias strong { color: var(--ink); }
+.me-g { font-size: .8rem; color: var(--ink-2); margin: 10px 0 0; }
 .brand-mark { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg, #1d5fd6, #c2410c); color: #fff; font: 700 1.05rem var(--serif); font-style: italic; }
 .btn.sm { padding: 6px 12px; font-size: .86rem; }
 .btn.on { background: var(--accent-soft); color: var(--accent); }
