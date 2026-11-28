@@ -1,5 +1,7 @@
 # Newtoneando
 
+🌐 **Online: [juampy7.github.io/Newtoneando](https://juampy7.github.io/Newtoneando/)**
+
 Guía de estudio de **Física I** (UTN-FRT), parte de [UTN Ando](https://utn-ando.github.io/). Está armada con el programa analítico 2026, la teoría, los trabajos prácticos y los parciales de la cátedra. Una barra lateral ordena todo en **primer parcial**, **segundo parcial** y **final**, con un color por unidad.
 
 **Primer parcial**
