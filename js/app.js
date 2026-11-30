@@ -82,7 +82,18 @@
     sim: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/>', chk: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>', cards: '<rect x="3" y="7" width="14" height="12" rx="2"/><path d="M7 7V5a2 2 0 012-2h10a2 2 0 012 2v9a2 2 0 01-2 2h-2"/>',
     tp: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/>', pra: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>', sig: '<path d="M18 5H7l6 7-6 7h11"/>', aa: '<path d="M3 18l5-12 5 12M5 14h6M15 18v-6a3 3 0 016 0v6M15 15h6"/>', book: '<path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h10"/>' };
   const ico = n => '<svg class="si" viewBox="0 0 24 24" aria-hidden="true">' + ICO[n] + '</svg>';
-  let sideIdx = 0;
+  let sideIdx = 0, sideTabKey = null;
+  function parcOfRoute(r) {
+    if (PARC[r.name]) return r.name;
+    if (r.name === 'leccion' && byId[r.arg]) return SECS[byId[r.arg].sec].p;
+    if (SECS[r.name]) return SECS[r.name].p;
+    if (r.name === 'tp' && tpById[r.arg]) return SECS[tpById[r.arg].sec].p;
+    if (r.name === 'examen' && exById[r.arg]) return exById[r.arg].parc;
+    if ((r.name === 'tps' || r.name === 'examenes') && PARC[r.arg]) return r.arg;
+    if (r.name === 'quiz' && r.arg) { const m = /^sim-(.+)$/.exec(r.arg); if (m && PARC[m[1]]) return m[1]; if (byId[r.arg]) return SECS[byId[r.arg].sec].p; }
+    if (r.name === 'tarjetas' && r.arg) { if (PARC[r.arg]) return r.arg; if (SECS[r.arg]) return SECS[r.arg].p; }
+    return null;
+  }
   function renderSide(r) {
     const scroll = side.scrollTop;
     const cur = location.hash || '#/';
@@ -91,7 +102,10 @@
     const link = (href, label, extra, cls) => '<a class="side-link' + (cls ? ' ' + cls : '') + (isOn(href) ? ' on' : '') + '" href="' + href + '"' + (isOn(href) ? ' aria-current="page"' : '') + '>' + label + (extra || '') + '</a>';
     let h = '<div class="side-search"><input type="search" id="side-q" placeholder="Buscar en la guía" aria-label="Buscar en la guía" autocomplete="off"><kbd>/</kbd></div>';
     h += link('#/', ico('home') + 'Inicio') + link('#/plan', ico('cal') + 'Plan de estudio');
-    for (const p of Object.keys(PARC)) {
+    const rp = parcOfRoute(r), tab = (sideTabKey === cur && PARC[store.tab]) ? store.tab : (rp || (PARC[store.tab] ? store.tab : 'p1'));
+    if (rp && sideTabKey !== cur) store.tab = rp;
+    h += '<div class="side-tabs" role="tablist" aria-label="Parcial">' + Object.keys(PARC).map(k => '<button type="button" role="tab" class="' + (k === tab ? 'on' : '') + '" aria-selected="' + (k === tab) + '" data-tab="' + k + '">' + PARC[k].short + '</button>').join('') + '</div>';
+    for (const p of [tab]) {
       const P = PARC[p], st = stats(ofParc(p));
       sideIdx = 0;
       h += '<div class="side-parc parc-' + p + '"><a class="side-ph' + (cur === '#/' + p ? ' on' : '') + '" href="#/' + p + '"><span>' + P.name + '</span><small>' + pct(st.read, st.lessons) + ' %</small></a>';
@@ -142,6 +156,8 @@
     return sideBlock('ex-' + p, 'sec-examenes', '#/examenes/' + p, p === 'fin' ? 'Finales e integradores' : 'Parciales resueltos', xs.map((e, i) => ({ href: '#/examen/' + e.id, n: i + 1, title: e.short || e.title, on: curEx === e, done: !!store.ex[e.id] })), cur, !!(curEx && curEx.parc === p), 'pra');
   }
   side.addEventListener('click', e => {
+    const tb = e.target.closest('[data-tab]');
+    if (tb) { store.tab = tb.dataset.tab; sideTabKey = location.hash || '#/'; save(); renderSide(route()); return; }
     const t = e.target.closest('[data-tog]');
     if (t) {
       const s = t.dataset.tog, el = t.closest('.side-sec');
