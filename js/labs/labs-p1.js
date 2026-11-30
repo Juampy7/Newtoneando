@@ -599,7 +599,7 @@
       el.innerHTML = shell('Curva peraltada', 'La resultante de N y fr apunta al centro: es la fuerza centrípeta',
         '<div class="lab-grid"><div class="cu-scene"></div><div class="lab-side">' +
         slider('R', 'Radio de la curva', 10, 100, 1, 40, 'm') + slider('th', 'Peralte θ', 0, 40, 1, 15, '°') + slider('mu', 'Coef. de rozamiento μₑ', 0, 1.2, 0.01, 0.5) + slider('v', 'Velocidad del auto', 1, 50, 0.5, 18, 'm/s') +
-        '</div></div><div class="cu-read"></div><p class="lab-note cu-msg"></p>');
+        '<p class="lab-note">Flechas sobre el auto: peso (rojo), normal (azul) y rozamiento (verde). Su suma es la fuerza centrípeta (naranja, más arriba), siempre horizontal hacia el centro.</p></div></div><div class="cu-read"></div><p class="lab-note cu-msg"></p>');
       const S = scene3d($(el, '.cu-scene'), { cam: [0, 45, 70], target: [0, 0, 0], grid: 0, floor: 300, shadow: 90 });
       if (!S) return;
       const T = theme(el), T3 = S.T3;
@@ -609,17 +609,28 @@
       const top = new T3.Mesh(new T3.BoxGeometry(2.2, 0.9, 1.8), S.mat('#dfe7f2')); top.position.set(-0.3, 1.8, 0); top.castShadow = true; car.add(top);
       [[1.4, 1], [1.4, -1], [-1.4, 1], [-1.4, -1]].forEach(([x, z]) => { const w = new T3.Mesh(new T3.CylinderGeometry(0.45, 0.45, 0.4, 16), S.mat('#222')); w.rotation.x = Math.PI / 2; w.position.set(x, 0.45, z); car.add(w); });
       S.scene.add(car);
+      const aW = S.fatArrow(T.c.r, 0.9), aN = S.fatArrow(T.c.b, 0.9), aF = S.fatArrow(T.c.g, 0.9), aC = S.fatArrow(T.c.o, 1.1);
+      let deco = null;
       const read = readout($(el, '.cu-read'), [['vmax', 'v máxima', 'm/s'], ['vmin', 'v mínima', 'm/s'], ['v0', 'v sin rozamiento', 'm/s'], ['ac', 'a centrípeta = v²/R', 'm/s²'], ['fr', 'Rozamiento necesario / N', '']]);
       const build = () => {
         if (road) S.scene.remove(road);
+        if (deco) { S.scene.remove(deco); deco.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
         const th = rad(v.th), w = 10;
         // anillo cónico: borde interior más bajo
         const geo = new T3.CylinderGeometry(v.R + w / 2 * Math.cos(th), v.R - w / 2 * Math.cos(th), w * Math.sin(th) + 0.01, 96, 1, true);
-        road = new T3.Mesh(geo, S.mat(T.dark ? '#3a4152' : '#7b8494', { side: T3.DoubleSide, roughness: 0.9 }));
+        road = new T3.Mesh(geo, S.mat(T.dark ? '#515a70' : '#8a93a5', { side: T3.DoubleSide, roughness: 0.9 }));
         road.position.y = w / 2 * Math.sin(th);
         road.receiveShadow = true;
         S.scene.add(road);
-        S.camera.position.set(0, v.R * 0.9 + 15, v.R * 1.6 + 20);
+        // borde interior, borde exterior y línea central de la pista, e isla central
+        deco = new T3.Group();
+        const ring = (r, y, color) => { const pts = []; for (let i = 0; i <= 128; i++) { const a = i / 128 * Math.PI * 2; pts.push(new T3.Vector3(r * Math.cos(a), y, r * Math.sin(a))); } return new T3.Line(new T3.BufferGeometry().setFromPoints(pts), new T3.LineBasicMaterial({ color })); };
+        const rin = v.R - w / 2 * Math.cos(th), rout = v.R + w / 2 * Math.cos(th);
+        deco.add(ring(rin, 0.03, '#f3f4f6')); deco.add(ring(rout, w * Math.sin(th) + 0.03, '#f3f4f6')); deco.add(ring(v.R, w / 2 * Math.sin(th) + 0.03, '#fbbf24'));
+        const isla = new T3.Mesh(new T3.CylinderGeometry(rin, rin, 0.06, 64), S.mat(T.dark ? '#25382b' : '#9ec7a4', { roughness: 1 }));
+        isla.position.y = 0.03; isla.receiveShadow = true; deco.add(isla);
+        S.scene.add(deco);
+        S.frameTo([0, v.R * 0.75 + 10, v.R * 1.25 + 14], [0, 0, 0]);
       };
       const calc = () => {
         const th = rad(v.th), R = v.R, mu = v.mu;
@@ -642,8 +653,14 @@
         const th = rad(v.th), r = v.R + out * drift;
         const y = (r - (v.R - 5 * Math.cos(th))) * Math.tan(th);
         car.position.set(r * Math.cos(ang), Math.max(0, out === 0 ? y : y), -r * Math.sin(ang));
-        car.rotation.set(0, ang, 0);
+        car.rotation.set(0, ang + Math.PI / 2, 0);   // el auto avanza tangente a la pista
         car.rotateX(-th * (out === 0 ? 1 : 0.6));
+        const rh = [Math.cos(ang), 0, -Math.sin(ang)], N = g * Math.cos(th) + k.ac * Math.sin(th), fr = N * k.frN;
+        const sc = 4 / Math.max(N, g, Math.abs(fr), k.ac, 1), o = [car.position.x, car.position.y + 1.3, car.position.z];
+        aW.userData.set(o, [0, -g, 0], sc);
+        aN.userData.set(o, [-Math.sin(th) * rh[0] * N, Math.cos(th) * N, -Math.sin(th) * rh[2] * N], sc);
+        aF.userData.set(o, [-Math.cos(th) * rh[0] * fr, -Math.sin(th) * fr, -Math.cos(th) * rh[2] * fr], sc);
+        aC.userData.set([o[0], o[1] + 2.6, o[2]], [-rh[0] * k.ac, 0, -rh[2] * k.ac], sc);
       };
       const msg = () => {
         const k = calc();

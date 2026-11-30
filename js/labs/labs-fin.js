@@ -322,34 +322,109 @@
     }
   };
 
-  // ============================================================ Venturi
+  // ============================================================ Venturi 3D
   LABS.venturi = {
-    title: 'Tubo de Venturi: continuidad y Bernoulli', sec: 'fluidos',
-    desc: 'Agua que pasa por un estrechamiento: la velocidad sube y la presión baja. Los tubitos verticales muestran la presión en cada sección.',
+    title: 'Tubo de Venturi (3D): continuidad y Bernoulli', sec: 'fluidos', d3: true,
+    desc: 'Agua que pasa por un estrechamiento: la velocidad sube y la presión baja. Las columnas de agua muestran la presión de cada sección y la línea de energía total se mantiene constante. Se gira arrastrando.',
     mount(el) {
-      el.innerHTML = shell('Tubo de Venturi', 'A₁v₁ = A₂v₂ · p₁ + ½ρv₁² = p₂ + ½ρv₂²',
-        '<div class="vn-cv"></div><div class="lab-grid" style="margin-top:8px"><div>' + slider('D1', 'Diámetro ancho', 2, 10, 0.5, 6, 'cm') + slider('D2', 'Diámetro angosto', 1, 9, 0.5, 3, 'cm') + '</div><div>' + slider('v1', 'Velocidad en la parte ancha', 0.1, 3, 0.05, 0.6, 'm/s') + '</div></div><div class="vn-read"></div>');
-      const T = theme(el);
-      let v, t = 0;
-      const read = readout($(el, '.vn-read'), [['Q', 'Caudal', 'L/s'], ['v2', 'Velocidad en lo angosto', 'm/s'], ['dp', 'p₁ − p₂', 'Pa'], ['dh', 'Diferencia en los tubitos', 'cm']]);
-      const cv = canvas2d($(el, '.vn-cv'), 240, () => draw());
-      function draw() {
-        if (!v) return;
-        const D2 = Math.min(v.D2, v.D1), A1 = Math.PI * (v.D1 / 200) ** 2, A2 = Math.PI * (D2 / 200) ** 2, v2 = v.v1 * A1 / A2, dp = 0.5 * 1000 * (v2 * v2 - v.v1 * v.v1), dh = dp / (1000 * g);
-        const c = cv.ctx; cv.clear();
-        const W = cv.w, cy = 170, s = 6;
-        const rAt = x => { const u = x / W; if (u < 0.35) return v.D1 * s / 2; if (u > 0.65) return v.D1 * s / 2; const k = Math.cos((u - 0.5) / 0.15 * Math.PI / 2) ** 2; return (v.D1 * s / 2) * (1 - k) + (D2 * s / 2) * k; };
-        c.save(); c.fillStyle = T.dark ? '#13324a' : '#9fd0f2'; c.beginPath(); c.moveTo(0, cy - rAt(0));
-        for (let x = 0; x <= W; x += 4) c.lineTo(x, cy - rAt(x)); for (let x = W; x >= 0; x -= 4) c.lineTo(x, cy + rAt(x)); c.closePath(); c.fill(); c.strokeStyle = cv.T.ink2; c.stroke(); c.restore();
-        // partículas
-        for (let i = 0; i < 40; i++) { const lane = (i % 5 - 2) / 2.5; let x = ((i * 53 + t * 120 * v.v1) % W); const r = rAt(x); const loc = v.v1 * (v.D1 * s / 2) ** 2 / r ** 2; x = ((i * 53 + t * 60 * loc) % W); D.circle(c, x, cy + lane * rAt(x) * 0.8, 2, cv.T.ink); }
-        const h0 = 70, hw = h0 + 30, hn = Math.max(4, hw - dh * 100 * 0.8);
-        [[W * 0.18, hw, 'p₁'], [W * 0.5, hn, 'p₂']].forEach(([x, h, l]) => { D.rect(c, x - 5, cy - rAt(x) - h, 10, h, T.dark ? '#13324a' : '#9fd0f2', cv.T.ink2); D.text(c, l, x + 10, cy - rAt(x) - h + 12, cv.T.ink, 12, 'left', 700); });
-        read({ Q: A1 * v.v1 * 1000, v2, dp, dh: dh * 100 });
+      el.innerHTML = shell('Tubo de Venturi', 'A₁v₁ = A₂v₂ · p/ρg + v²/2g = constante',
+        '<div class="lab-grid"><div class="vn-scene"></div><div class="lab-side">' +
+        slider('D1', 'Diámetro de la parte ancha', 2, 10, 0.5, 6, 'cm') + slider('D2', 'Diámetro de la garganta', 1, 9, 0.5, 3, 'cm') +
+        slider('v1', 'Velocidad en la parte ancha', 0.1, 3, 0.05, 0.6, 'm/s') + slider('h1', 'Altura de la columna en la entrada', 10, 60, 1, 40, 'cm') +
+        '<p class="lab-note">Las partículas van en cámara lenta y cambian de color con la rapidez: azul lento, naranja rápido.</p></div></div><div class="vn-read"></div><p class="lab-note vn-msg"></p>');
+      const S = scene3d($(el, '.vn-scene'), { cam: [3.6, 2.8, 6.4], target: [0, 1.9, 0], floor: 24, shadow: 8, height: w => Math.max(340, Math.min(520, w * 0.85)) });
+      if (!S) return;
+      const T3 = S.T3, T = theme(el);
+      const KR = 0.09;           // radios: 1 cm del problema = 0.09 unidades de la escena
+      const KH = 0.04;           // alturas de las columnas: 1 cm = 0.04 unidades
+      const Y0 = 0.9;            // altura del eje del tubo
+      const PX = [-1.75, 0, 1.75];
+      const TOPH = 4.7;          // altura de los tubitos transparentes
+      const radius = (x, r1, r2) => {
+        const ax = Math.abs(x);
+        if (ax <= 0.5) return r2;
+        if (ax >= 1.5) return r1;
+        return r2 + (r1 - r2) * (0.5 - 0.5 * Math.cos(Math.PI * (ax - 0.5)));
+      };
+      const glass = new T3.MeshStandardMaterial({ color: '#a9c8e2', transparent: true, opacity: 0.22, side: T3.DoubleSide, depthWrite: false, roughness: 0.2 });
+      const water = new T3.MeshStandardMaterial({ color: '#3b8fd9', transparent: true, opacity: 0.4, depthWrite: false });
+      const pipe = new T3.Mesh(new T3.BufferGeometry(), glass), fluid = new T3.Mesh(new T3.BufferGeometry(), water);
+      pipe.rotation.z = fluid.rotation.z = -Math.PI / 2; pipe.position.y = fluid.position.y = Y0;
+      S.scene.add(pipe); S.scene.add(fluid);
+      // base y soportes
+      S.box(5.2, 0.1, 1.2, T.dark ? '#2c3340' : '#c9ced6').position.set(0, 0.05, 0);
+      [-1.9, 1.9].forEach(x => { const r = S.cyl(0.04, 0.04, Y0 - 0.35, T.dark ? '#8a93a3' : '#6b7280'); r.position.set(x, 0.1 + (Y0 - 0.35) / 2, 0); });
+      // tubitos piezométricos: vidrio, columna de agua y rótulo
+      const tubes = PX.map((x, i) => {
+        const gl = new T3.Mesh(new T3.CylinderGeometry(0.06, 0.06, 1, 20, 1, true), glass);
+        const col = new T3.Mesh(new T3.CylinderGeometry(0.045, 0.045, 1, 20), new T3.MeshStandardMaterial({ color: '#2f86e0', roughness: 0.3 }));
+        S.scene.add(gl); S.scene.add(col);
+        const lb = S.label('p' + ['₁', '₂', '₃'][i], T.c.ink || (T.dark ? '#e6e9ee' : '#1c2430'), 0.5);
+        return { x, gl, col, lb };
+      });
+      // línea de energía total y línea piezométrica
+      const dashMat = new T3.LineDashedMaterial({ color: T.c.o, dashSize: 0.14, gapSize: 0.1 });
+      const eLine = new T3.Line(new T3.BufferGeometry().setFromPoints([new T3.Vector3(-2.4, 0, 0), new T3.Vector3(2.4, 0, 0)]), dashMat);
+      S.scene.add(eLine);
+      const eLab = S.label('Energía total', T.c.o, 0.42); S.scene.add(eLab);
+      const pLine = new T3.Line(new T3.BufferGeometry(), new T3.LineBasicMaterial({ color: T.c.b }));
+      S.scene.add(pLine);
+      const flow = S.fatArrow(T.c.b, 0.8);
+      flow.userData.set([-2.9, Y0, 0], [1, 0, 0], 0.7);
+      // partículas
+      const N = 160, P = [], pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+      for (let i = 0; i < N; i++) P.push({ x: -2 + 4 * Math.random(), f: 0.85 * Math.sqrt(Math.random()), th: Math.random() * Math.PI * 2 });
+      const pg = new T3.BufferGeometry();
+      pg.setAttribute('position', new T3.BufferAttribute(pos, 3)); pg.setAttribute('color', new T3.BufferAttribute(col, 3));
+      const pts = new T3.Points(pg, new T3.PointsMaterial({ size: 0.075, vertexColors: true, sizeAttenuation: true }));
+      pts.frustumCulled = false; S.scene.add(pts);
+      const cLo = new T3.Color('#3b8fd9'), cHi = new T3.Color('#ff8a3d'), cc = new T3.Color();
+
+      const read = readout($(el, '.vn-read'), [['Q', 'Caudal', 'L/s'], ['v2', 'Velocidad en la garganta', 'm/s'], ['dp', 'p₁ − p₂', 'Pa'], ['dh', 'Diferencia de columnas', 'cm']]);
+      let v = null, r1 = 0.15, r2 = 0.075, v2 = 0, hs = [0, 0, 0];
+      function rebuild() {
+        const D2 = Math.min(v.D2, v.D1);
+        r1 = v.D1 / 2 * KR; r2 = D2 / 2 * KR;
+        const A1 = Math.PI * (v.D1 / 200) ** 2, A2 = Math.PI * (D2 / 200) ** 2;
+        v2 = v.v1 * A1 / A2;
+        const mk = k => { const pts2 = []; for (let i = 0; i <= 90; i++) { const x = -2 + 4 * i / 90; pts2.push(new T3.Vector2(radius(x, r1, r2) * k, x)); } return new T3.LatheGeometry(pts2, 48); };
+        pipe.geometry.dispose(); pipe.geometry = mk(1); fluid.geometry.dispose(); fluid.geometry = mk(0.96);
+        const vAt = x => v.v1 * (r1 / radius(x, r1, r2)) ** 2;
+        hs = PX.map(x => v.h1 + (v.v1 * v.v1 - vAt(x) ** 2) / (2 * g) * 100);   // altura de la columna sobre el eje, cm
+        const tops = [];
+        tubes.forEach((t, i) => {
+          const base = Y0 + radius(t.x, r1, r2), top = Y0 + Math.max(0, hs[i]) * KH, len = Math.max(0.002, top - base);
+          t.gl.scale.y = TOPH - (base - Y0) - 0.4; t.gl.position.set(t.x, base + t.gl.scale.y / 2, 0);
+          t.col.scale.y = len; t.col.position.set(t.x, base + len / 2, 0);
+          t.lb.position.set(t.x, Math.max(top, base) + 0.28, 0);
+          tops.push(new T3.Vector3(t.x, Math.max(top, base), 0));
+        });
+        pLine.geometry.dispose();
+        pLine.geometry = new T3.BufferGeometry().setFromPoints([new T3.Vector3(-2.4, tops[0].y, 0), tops[0], tops[1], tops[2], new T3.Vector3(2.4, tops[2].y, 0)]);
+        const H = Y0 + (v.h1 + v.v1 * v.v1 / (2 * g) * 100) * KH;
+        eLine.geometry.dispose(); eLine.geometry = new T3.BufferGeometry().setFromPoints([new T3.Vector3(-2.4, H, 0), new T3.Vector3(2.4, H, 0)]); eLine.computeLineDistances();
+        eLab.position.set(1.7, H + 0.28, 0);
+        const dp = 0.5 * 1000 * (v2 * v2 - v.v1 * v.v1);
+        read({ Q: A1 * v.v1 * 1000, v2, dp, dh: (hs[0] - hs[1]) });
+        const lowP = hs[1] < radius(0, r1, r2) / KH;
+        $(el, '.vn-msg').innerHTML = 'La velocidad se multiplica por (D₁/D₂)² = <b>' + fmt((v.D1 / D2) ** 2, 1) + '</b>.' +
+          (lowP ? ' <b>En la garganta la presión baja de la atmosférica</b>: el tubito aspiraría aire (y con presiones aún menores el agua herviría: cavitación). Subí la altura de la entrada o bajá la velocidad.' : ' Fuera de la garganta la presión se recupera (modelo ideal, sin viscosidad).');
       }
-      const L = loop(el, dt => { t += dt; draw(); });
-      const get = controls(el, nv => { v = nv; draw(); });
-      v = get(); draw(); L.play();
+      S.onFrame = dt => {
+        if (!v) return;
+        const vmax = Math.max(v2, v.v1) || 1;
+        for (let i = 0; i < N; i++) {
+          const p = P[i], r = radius(p.x, r1, r2), sp = v.v1 * (r1 / r) ** 2;
+          p.x += sp * 0.6 * dt;
+          if (p.x > 2) { p.x = -2; p.f = 0.85 * Math.sqrt(Math.random()); p.th = Math.random() * Math.PI * 2; }
+          pos[i * 3] = p.x; pos[i * 3 + 1] = Y0 + r * p.f * Math.cos(p.th); pos[i * 3 + 2] = r * p.f * Math.sin(p.th);
+          cc.copy(cLo).lerp(cHi, vmax > v.v1 ? Math.min(1, (sp - v.v1) / (vmax - v.v1)) : 0);
+          col[i * 3] = cc.r; col[i * 3 + 1] = cc.g; col[i * 3 + 2] = cc.b;
+        }
+        pg.attributes.position.needsUpdate = true; pg.attributes.color.needsUpdate = true;
+      };
+      const get = controls(el, nv => { v = nv; rebuild(); });
+      v = get(); rebuild();
     }
   };
 
