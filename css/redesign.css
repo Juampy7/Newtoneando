@@ -204,5 +204,4 @@ body[data-sec] .btn.ghost { color: var(--accent); border-color: color-mix(in srg
 .side-tabs button { min-height: 44px; border: 0; border-radius: 11px; background: none; color: var(--ink-2); font: 700 .82rem var(--sans); cursor: pointer; padding: 0 4px; }
 .side-tabs button:hover:not(.on) { color: var(--ink); }
 .side-tabs button.on { background: var(--teo); color: var(--on-c); }
-.side-tabs button.on[data-tab="fin"] { background: var(--qz); }
 .side-parc { border-top: 0; margin-top: 4px; padding-top: 0; }
