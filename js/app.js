@@ -78,60 +78,68 @@
   };
 
   // ---------- Barra lateral ----------
+  const ICO = { home: '<path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/>', cal: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>', pen: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
+    sim: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/>', chk: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>', cards: '<rect x="3" y="7" width="14" height="12" rx="2"/><path d="M7 7V5a2 2 0 012-2h10a2 2 0 012 2v9a2 2 0 01-2 2h-2"/>',
+    tp: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/>', pra: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>', sig: '<path d="M18 5H7l6 7-6 7h11"/>', aa: '<path d="M3 18l5-12 5 12M5 14h6M15 18v-6a3 3 0 016 0v6M15 15h6"/>', book: '<path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h10"/>' };
+  const ico = n => '<svg class="si" viewBox="0 0 24 24" aria-hidden="true">' + ICO[n] + '</svg>';
+  let sideIdx = 0;
   function renderSide(r) {
     const scroll = side.scrollTop;
     const cur = location.hash || '#/';
     const curLesson = r.name === 'leccion' ? byId[r.arg] : null;
     const isOn = href => cur === href || (href !== '#/' && cur.indexOf(href + '/') === 0) || (href === '#/labs' && r.name === 'lab') || (href === '#/practica' && r.name === 'quiz' && !/^sim-/.test(r.arg));
-    const link = (href, label, extra) => '<a class="side-link' + (isOn(href) ? ' on' : '') + '" href="' + href + '"' + (isOn(href) ? ' aria-current="page"' : '') + '>' + label + (extra || '') + '</a>';
+    const link = (href, label, extra, cls) => '<a class="side-link' + (cls ? ' ' + cls : '') + (isOn(href) ? ' on' : '') + '" href="' + href + '"' + (isOn(href) ? ' aria-current="page"' : '') + '>' + label + (extra || '') + '</a>';
     let h = '<div class="side-search"><input type="search" id="side-q" placeholder="Buscar en la guía" aria-label="Buscar en la guía" autocomplete="off"><kbd>/</kbd></div>';
-    h += link('#/', '<span class="si">⌂</span>Inicio') + link('#/plan', '<span class="si">◷</span>Plan de estudio');
+    h += link('#/', ico('home') + 'Inicio') + link('#/plan', ico('cal') + 'Plan de estudio');
     for (const p of Object.keys(PARC)) {
       const P = PARC[p], st = stats(ofParc(p));
+      sideIdx = 0;
       h += '<div class="side-parc parc-' + p + '"><a class="side-ph' + (cur === '#/' + p ? ' on' : '') + '" href="#/' + p + '"><span>' + P.name + '</span><small>' + pct(st.read, st.lessons) + ' %</small></a>';
       for (const s of P.secs) {
         const S = SECS[s], ls = ofSec(s);
         const open = store.open[s] !== undefined ? store.open[s] : false;
         const isOpen = open || (curLesson && curLesson.sec === s);
-        h += '<div class="side-sec sec-' + s + (isOpen ? ' open' : '') + '"><div class="side-st"><a href="#/' + s + '" class="side-sn' + (cur === '#/' + s ? ' on' : '') + '"><span class="dot" aria-hidden="true"></span>' + S.name + '</a>' +
-          '<button type="button" class="side-tog" data-tog="' + s + '" aria-expanded="' + !!isOpen + '" aria-label="' + (isOpen ? 'Cerrar' : 'Abrir') + ' ' + S.name + '"><small>' + ls.filter(l => store.read[l.id]).length + '/' + ls.length + '</small><span class="chev" aria-hidden="true"></span></button></div>' +
-          '<ol class="side-ls">' + ls.map(l => {
-            const on = curLesson && curLesson.id === l.id;
-            return '<li><a href="#/leccion/' + l.id + '" class="' + (on ? 'on' : '') + (store.read[l.id] ? ' read' : '') + '"' + (on ? ' aria-current="page"' : '') + '><span class="n">' + (store.read[l.id] ? '✓' : l.n) + '</span><span>' + l.title + '</span></a></li>';
-          }).join('') + '</ol></div>';
+        h += secRow('sec-' + s, '#/' + s, S.name, ls.filter(l => store.read[l.id]).length, ls.length, s, isOpen, ls.map(l => {
+          const on = curLesson && curLesson.id === l.id;
+          return '<li><a href="#/leccion/' + l.id + '" class="' + (on ? 'on' : '') + (store.read[l.id] ? ' read' : '') + '"' + (on ? ' aria-current="page"' : '') + '><span class="n">' + (store.read[l.id] ? '✓' : l.n) + '</span><span>' + l.title + '</span></a></li>';
+        }).join(''), cur);
       }
       h += sideTps(p, r, cur) + sideExs(p, r, cur);
-      h += link('#/quiz/sim-' + p, '<span class="si">✎</span>Simulacro ' + (p === 'fin' ? 'del final' : 'del ' + P.short)) + '</div>';
+      h += link('#/quiz/sim-' + p, ico('pen') + 'Simulacro ' + (p === 'fin' ? 'del final' : 'del ' + P.short), '', 'side-sim') + '</div>';
     }
     const nf = Object.keys(store.fail).filter(q => qById[q]).length;
     h += '<div class="side-h">Herramientas</div>' +
-      link('#/labs', '<span class="si">⚛</span>Simuladores', '<span class="badge">' + Object.keys(LABS).filter(k => !LABS[k].hidden).length + '</span>') +
-      link('#/practica', '<span class="si">✔</span>Práctica y repaso', nf ? '<span class="badge warn">' + nf + '</span>' : '') +
-      link('#/tarjetas', '<span class="si">▤</span>Tarjetas de memoria') +
-      link('#/formulario', '<span class="si">∑</span>Formulario') +
-      link('#/glosario', '<span class="si">Aa</span>Glosario') +
-      link('#/biblio', '<span class="si">❡</span>Bibliografía');
+      link('#/labs', ico('sim') + 'Simuladores', '<span class="badge">' + Object.keys(LABS).filter(k => !LABS[k].hidden).length + '</span>') +
+      link('#/practica', ico('chk') + 'Práctica y repaso', nf ? '<span class="badge warn">' + nf + '</span>' : '') +
+      link('#/tarjetas', ico('cards') + 'Tarjetas de memoria') +
+      link('#/formulario', ico('sig') + 'Formulario') +
+      link('#/glosario', ico('aa') + 'Glosario') +
+      link('#/biblio', ico('book') + 'Bibliografía');
     side.innerHTML = h;
     side.scrollTop = scroll;
     const q = document.getElementById('side-q');
     q.onkeydown = e => { if (e.key === 'Enter' && q.value.trim()) { location.hash = '#/buscar/' + encodeURIComponent(q.value.trim()); } };
   }
-  function sideBlock(key, cls, href, label, items, cur, isCur) {
+  function secRow(cls, href, label, done, total, key, isOpen, listHtml, cur, icon) {
+    const n = icon ? 0 : ++sideIdx, w = total ? Math.round(100 * done / total) : 0;
+    return '<div class="side-sec ' + cls + (isOpen ? ' open' : '') + (done === total && total ? ' full' : '') + '"><div class="side-st"><a href="' + href + '" class="side-sn' + (cur === href ? ' on' : '') + '">' + (icon ? '<span class="sn-i" aria-hidden="true">' + ico(icon) + '</span>' : '<span class="sn-n" aria-hidden="true">' + n + '</span>') + '<span class="sn-t">' + label + '</span></a>' +
+      '<button type="button" class="side-tog" data-tog="' + key + '" aria-expanded="' + !!isOpen + '" aria-label="' + (isOpen ? 'Cerrar' : 'Abrir') + ' ' + label + '"><small>' + done + '/' + total + '</small><span class="chev" aria-hidden="true"></span></button>' +
+      '<span class="sn-bar" aria-hidden="true"><i style="width:' + w + '%"></i></span></div><ol class="side-ls">' + listHtml + '</ol></div>';
+  }
+  function sideBlock(key, cls, href, label, items, cur, isCur, icon) {
     if (!items.length) return '';
     const isOpen = isCur || !!store.open[key];
-    return '<div class="side-sec ' + cls + (isOpen ? ' open' : '') + '"><div class="side-st"><a href="' + href + '" class="side-sn' + (cur === href ? ' on' : '') + '"><span class="dot" aria-hidden="true"></span>' + label + '</a>' +
-      '<button type="button" class="side-tog" data-tog="' + key + '" aria-expanded="' + isOpen + '" aria-label="' + (isOpen ? 'Cerrar' : 'Abrir') + ' ' + label + '"><small>' + items.filter(x => x.done).length + '/' + items.length + '</small><span class="chev" aria-hidden="true"></span></button></div>' +
-      '<ol class="side-ls">' + items.map(x => '<li><a href="' + x.href + '" class="' + (x.on ? 'on' : '') + (x.done ? ' read' : '') + '"' + (x.on ? ' aria-current="page"' : '') + '><span class="n">' + (x.done ? '✓' : x.n) + '</span><span>' + x.title + '</span></a></li>').join('') + '</ol></div>';
+    return secRow(cls, href, label, items.filter(x => x.done).length, items.length, key, isOpen, items.map(x => '<li><a href="' + x.href + '" class="' + (x.on ? 'on' : '') + (x.done ? ' read' : '') + '"' + (x.on ? ' aria-current="page"' : '') + '><span class="n">' + (x.done ? '✓' : x.n) + '</span><span>' + x.title + '</span></a></li>').join(''), cur, icon);
   }
   function sideTps(p, r, cur) {
     const ts = tpOf(p);
     const curTp = r.name === 'tp' ? tpById[r.arg] : null;
-    return sideBlock('tps-' + p, 'sec-tps', '#/tps/' + p, 'Trabajos prácticos', ts.map(t => ({ href: '#/tp/' + t.id, n: t.n, title: t.title, on: curTp === t, done: tpDone(t) === t.problemas.length })), cur, !!(curTp && SECS[curTp.sec].p === p));
+    return sideBlock('tps-' + p, 'sec-tps', '#/tps/' + p, 'Trabajos prácticos', ts.map(t => ({ href: '#/tp/' + t.id, n: t.n, title: t.title, on: curTp === t, done: tpDone(t) === t.problemas.length })), cur, !!(curTp && SECS[curTp.sec].p === p), 'tp');
   }
   function sideExs(p, r, cur) {
     const xs = exOf(p);
     const curEx = r.name === 'examen' ? exById[r.arg] : null;
-    return sideBlock('ex-' + p, 'sec-examenes', '#/examenes/' + p, p === 'fin' ? 'Finales e integradores' : 'Parciales resueltos', xs.map((e, i) => ({ href: '#/examen/' + e.id, n: i + 1, title: e.short || e.title, on: curEx === e, done: !!store.ex[e.id] })), cur, !!(curEx && curEx.parc === p));
+    return sideBlock('ex-' + p, 'sec-examenes', '#/examenes/' + p, p === 'fin' ? 'Finales e integradores' : 'Parciales resueltos', xs.map((e, i) => ({ href: '#/examen/' + e.id, n: i + 1, title: e.short || e.title, on: curEx === e, done: !!store.ex[e.id] })), cur, !!(curEx && curEx.parc === p), 'pra');
   }
   side.addEventListener('click', e => {
     const t = e.target.closest('[data-tog]');
