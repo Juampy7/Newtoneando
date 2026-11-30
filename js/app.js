@@ -147,6 +147,7 @@
     if (e.target.closest('a')) document.body.classList.remove('side-open');
   });
   document.getElementById('menu-btn').onclick = () => document.body.classList.toggle('side-open');
+  document.getElementById('bn-menu').onclick = () => document.body.classList.toggle('side-open');
   document.getElementById('side-shade').onclick = () => document.body.classList.remove('side-open');
 
   // ---------- Vistas ----------
@@ -630,6 +631,7 @@
     main.querySelectorAll('.prose table').forEach(t => { if (t.closest('.lab')) return; const w = document.createElement('div'); w.className = 'table-wrap'; t.parentNode.insertBefore(w, t); w.appendChild(t); });
     if (after) after();
     renderSide(r);
+    document.querySelectorAll('.bnav [data-r]').forEach(x => x.classList.toggle('on', x.dataset.r.split(',').indexOf(r.name) >= 0));
     const titles = { home: '', practica: 'Práctica', labs: 'Simuladores', formulario: 'Formulario', biblio: 'Bibliografía', tarjetas: 'Tarjetas de memoria', glosario: 'Glosario', buscar: 'Buscar', plan: 'Plan de estudio', tps: 'Trabajos prácticos', examenes: 'Exámenes resueltos' };
     const t = r.name === 'tp' && tpById[r.arg] ? 'TP ' + tpById[r.arg].n + ': ' + tpById[r.arg].title : r.name === 'examen' && exById[r.arg] ? exById[r.arg].title : r.name === 'leccion' && byId[r.arg] ? byId[r.arg].title : r.name === 'quiz' && quiz ? quiz.title : r.name === 'lab' && LABS[r.arg] ? LABS[r.arg].title : PARC[r.name] ? PARC[r.name].name : SECS[r.name] ? SECS[r.name].name : titles[r.name] || '';
     document.title = (t ? t + ' · ' : '') + 'Newtoneando';
