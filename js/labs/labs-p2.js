@@ -222,7 +222,8 @@
       const cv = canvas2d($(el, '.ch-cv'), 150, () => draw());
       $(el, '.ch-bars').innerHTML = '<p class="lbl" style="margin:0 0 4px">Cantidad de movimiento</p><div class="bars" style="height:100px"><div><i class="pb1" style="background:' + T.c.b + '"></i><span>p₁</span></div><div><i class="pb2" style="background:' + T.c.o + '"></i><span>p₂</span></div><div><i class="pbt" style="background:' + T.c.v + '"></i><span>total</span></div></div>';
       const sol = () => {
-        const { m1, v1, m2, v2, e } = v, P = m1 * v1 + m2 * v2;
+        const { m1, v1, m2, v2, e } = v, P = m1 * v1 + m2 * v2, K0 = 0.5 * m1 * v1 * v1 + 0.5 * m2 * v2 * v2;
+        if (v1 <= v2) return { u1: v1, u2: v2, P, ka: K0, kd: K0, J: 0, approach: false };   // se alejan o van igual: no chocan
         const u1 = (P - m2 * e * (v1 - v2)) / (m1 + m2), u2 = (P + m1 * e * (v1 - v2)) / (m1 + m2);
         return { u1, u2, P, ka: 0.5 * m1 * v1 * v1 + 0.5 * m2 * v2 * v2, kd: 0.5 * m1 * u1 * u1 + 0.5 * m2 * u2 * u2, J: m2 * (u2 - v2), approach: v1 > v2 };
       };

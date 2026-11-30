@@ -197,48 +197,6 @@
     }
   };
 
-  // ============================================================ Presión en un tanque y manómetro
-  LABS.tanque = {
-    title: 'Presión hidrostática y manómetro', sec: 'fluidos',
-    desc: 'Un tanque con dos líquidos y un sensor que podés bajar. La presión crece linealmente con la profundidad; el manómetro en U la mide.',
-    mount(el) {
-      el.innerHTML = shell('Presión en un tanque', 'p = p₀ + ρgh',
-        '<div class="lab-grid"><div class="tk-cv"></div><div class="lab-side">' +
-        slider('h1', 'Altura del aceite (arriba)', 0, 3, 0.05, 1, 'm') + slider('r1', 'Densidad del aceite', 600, 950, 10, 800, 'kg/m³') + slider('h2', 'Altura del agua (abajo)', 0.5, 4, 0.05, 2, 'm') + slider('y', 'Profundidad del sensor', 0, 7, 0.05, 2, 'm') +
-        '<label class="chk"><input type="checkbox" data-k="abs"> Mostrar presión absoluta</label></div></div><div class="tk-read"></div>');
-      const T = theme(el);
-      let v;
-      const read = readout($(el, '.tk-read'), [['p', 'Presión en el sensor', 'kPa'], ['hHg', 'Desnivel en un manómetro de mercurio', 'mm'], ['pf', 'Presión en el fondo (manométrica)', 'kPa']]);
-      const cv = canvas2d($(el, '.tk-cv'), 300, () => draw());
-      function draw() {
-        if (!v) return;
-        const H = v.h1 + v.h2, y = Math.min(v.y, H);
-        const pAt = d => (d <= v.h1 ? v.r1 * g * d : v.r1 * g * v.h1 + 1000 * g * (d - v.h1));
-        const c = cv.ctx; cv.clear();
-        const W = cv.w * 0.45, top = 20, sc = (cv.h - 40) / 7;
-        D.rect(c, 20, top + 0, W, H * sc, null, cv.T.ink2);
-        D.rect(c, 21, top, W - 2, v.h1 * sc, T.dark ? '#5a4a1f' : '#f3dc8a');
-        D.rect(c, 21, top + v.h1 * sc, W - 2, v.h2 * sc, T.dark ? '#13324a' : '#9fd0f2');
-        D.text(c, 'aceite', 30, top + 16, cv.T.ink, 11); D.text(c, 'agua', 30, top + v.h1 * sc + 16, cv.T.ink, 11);
-        D.circle(c, 20 + W / 2, top + y * sc, 7, T.c.r);
-        // gráfico p(d)
-        const f = cv.frame(0, pAt(7) / 1000 * 1.05 + (v.abs ? 101.3 : 0), 7, 0, { l: cv.w * 0.55, r: 12, t: top, b: 20 });
-        D.axes(cv, f, 'p (kPa)', 'profundidad', { ny: 7 });
-        D.curve(cv, f, () => 0, 0, 0, T.c.b, 0);
-        const pts = []; for (let i = 0; i <= 100; i++) { const d = H * i / 100; pts.push([pAt(d) / 1000 + (v.abs ? 101.3 : 0), d]); }
-        // en este gráfico x = presión y = profundidad
-        const fr = cv.frame(0, (pAt(H) / 1000 + (v.abs ? 101.3 : 0)) * 1.1 + 1, H > 0 ? H : 1, 0, { l: cv.w * 0.55, r: 12, t: top, b: 20 });
-        D.pts(cv, fr, pts, T.c.b, 2.4);
-        D.circle(c, fr.X(pAt(y) / 1000 + (v.abs ? 101.3 : 0)), fr.Y(y), 6, T.c.r);
-        D.text(c, 'p (kPa) →', cv.w - 12, cv.h - 4, cv.T.ink2, 11, 'right');
-        D.text(c, 'quiebre en la interfaz', fr.X(pAt(v.h1) / 1000) + 6, fr.Y(v.h1) - 4, cv.T.ink2, 10);
-        read({ p: pAt(y) / 1000 + (v.abs ? 101.3 : 0), hHg: pAt(y) / (13600 * g) * 1000, pf: pAt(H) / 1000 }, { hHg: 0 });
-      }
-      const get = controls(el, nv => { v = nv; draw(); });
-      v = get(); draw();
-    }
-  };
-
   // ============================================================ Prensa hidráulica
   LABS.prensa = {
     title: 'Prensa hidráulica', sec: 'fluidos',
@@ -425,35 +383,6 @@
       };
       const get = controls(el, nv => { v = nv; rebuild(); });
       v = get(); rebuild();
-    }
-  };
-
-  // ============================================================ Torricelli
-  LABS.torricelli = {
-    title: 'Teorema de Torricelli', sec: 'fluidos',
-    desc: 'Un tanque abierto con un orificio. El chorro sale a √(2gh) y hace un tiro horizontal hasta el piso.',
-    mount(el) {
-      el.innerHTML = shell('Tanque con orificio', 'v = √(2gh) · alcance = 2√(h·y)',
-        '<div class="lab-grid"><div class="to-cv"></div><div class="lab-side">' + slider('H', 'Altura del agua en el tanque', 0.5, 3, 0.05, 2, 'm') + slider('yo', 'Altura del orificio sobre el piso', 0, 3, 0.05, 1, 'm') + '</div></div><div class="to-read"></div><p class="lab-note">El alcance es máximo cuando el orificio está a mitad de la altura total del líquido.</p>');
-      const T = theme(el);
-      let v;
-      const read = readout($(el, '.to-read'), [['h', 'Profundidad del orificio', 'm'], ['v', 'Velocidad de salida', 'm/s'], ['x', 'Alcance en el piso', 'm']]);
-      const cv = canvas2d($(el, '.to-cv'), 280, () => draw());
-      function draw() {
-        if (!v) return;
-        const yo = Math.min(v.yo, v.H), h = v.H - yo, vel = Math.sqrt(2 * g * h), x = 2 * Math.sqrt(h * yo);
-        const c = cv.ctx; cv.clear();
-        const f = cv.frame(-1, 6, 0, 3.4, { l: 10, r: 10, t: 10, b: 20 }, true);
-        D.line(c, f.X(-1), f.Y(0), f.X(6), f.Y(0), cv.T.ink2, 2);
-        D.rect(c, f.X(-0.8), f.Y(v.H), f.X(0) - f.X(-0.8), f.Y(0) - f.Y(v.H), T.dark ? '#13324a' : '#9fd0f2', cv.T.ink2);
-        D.curve(cv, f, X => yo - g * X * X / (2 * vel * vel || 1), 0, x, T.c.b, 3, 100);
-        D.circle(c, f.X(0), f.Y(yo), 4, T.c.r);
-        D.line(c, f.X(-0.4), f.Y(v.H), f.X(-0.4), f.Y(yo), cv.T.ink, 1, [3, 3]); D.text(c, 'h', f.X(-0.4) + 4, f.Y((v.H + yo) / 2), cv.T.ink, 13, 'left', 700);
-        D.text(c, fmt(x, 2) + ' m', f.X(x), f.Y(0) + 16, T.c.b, 12, 'center', 700);
-        read({ h, v: vel, x });
-      }
-      const get = controls(el, nv => { v = nv; draw(); });
-      v = get(); draw();
     }
   };
 

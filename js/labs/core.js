@@ -105,10 +105,10 @@
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - Math.cos(a) * hl * 0.7, y2 - Math.sin(a) * hl * 0.7); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - hl * Math.cos(a - 0.38), y2 - hl * Math.sin(a - 0.38)); ctx.lineTo(x2 - hl * Math.cos(a + 0.38), y2 - hl * Math.sin(a + 0.38)); ctx.closePath(); ctx.fill();
       }
-      if (label) { ctx.font = '600 13px "IBM Plex Sans", system-ui, sans-serif'; const lp = lpos || 1; ctx.fillText(label, x1 + (x2 - x1) * lp + 6, y1 + (y2 - y1) * lp - 6); }
+      if (label) { ctx.font = '600 13px "Manrope", system-ui, sans-serif'; const lp = lpos || 1; ctx.fillText(label, x1 + (x2 - x1) * lp + 6, y1 + (y2 - y1) * lp - 6); }
       ctx.restore();
     },
-    text(ctx, s, x, y, col, size, align, weight) { ctx.save(); ctx.fillStyle = col; ctx.font = (weight || 500) + ' ' + (size || 12) + 'px "IBM Plex Sans", system-ui, sans-serif'; ctx.textAlign = align || 'left'; ctx.fillText(s, x, y); ctx.restore(); },
+    text(ctx, s, x, y, col, size, align, weight) { ctx.save(); ctx.fillStyle = col; ctx.font = (weight || 500) + ' ' + (size || 12) + 'px "Manrope", system-ui, sans-serif'; ctx.textAlign = align || 'left'; ctx.fillText(s, x, y); ctx.restore(); },
     circle(ctx, x, y, r, fill, stroke, w) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w || 1.5; ctx.stroke(); } ctx.restore(); },
     rect(ctx, x, y, w, h, fill, stroke) { ctx.save(); if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, w, h); } ctx.restore(); },
     poly(ctx, pts, fill, stroke, w) { ctx.save(); ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w || 1.5; ctx.stroke(); } ctx.restore(); },
@@ -116,7 +116,7 @@
     axes(o, f, xl, yl, opts) {
       const { ctx, T } = o; opts = opts || {};
       const nice = (a, b, n) => { const r = (b - a) / (n || 5), p = Math.pow(10, Math.floor(Math.log10(r))), m = r / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; };
-      ctx.save(); ctx.font = '11px "IBM Plex Sans", system-ui, sans-serif'; ctx.fillStyle = T.ink2; ctx.strokeStyle = T.line; ctx.lineWidth = 1;
+      ctx.save(); ctx.font = '11px "Manrope", system-ui, sans-serif'; ctx.fillStyle = T.ink2; ctx.strokeStyle = T.line; ctx.lineWidth = 1;
       const dx = opts.dx || nice(f.x0, f.x1, opts.nx || 6), dy = opts.dy || nice(f.y0, f.y1, opts.ny || 5);
       if (opts.grid !== false) {
         for (let x = Math.ceil(f.x0 / dx) * dx; x <= f.x1 + 1e-9; x += dx) { ctx.beginPath(); ctx.moveTo(f.X(x), f.Y(f.y0)); ctx.lineTo(f.X(x), f.Y(f.y1)); ctx.globalAlpha = 0.5; ctx.stroke(); ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.fillText(+x.toFixed(6) + '', f.X(x), f.Y(f.y0) + 14); }
@@ -126,7 +126,7 @@
       const y0 = f.y0 <= 0 && f.y1 >= 0 ? 0 : f.y0, x0 = f.x0 <= 0 && f.x1 >= 0 ? 0 : f.x0;
       ctx.beginPath(); ctx.moveTo(f.X(f.x0), f.Y(y0)); ctx.lineTo(f.X(f.x1), f.Y(y0)); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(f.X(x0), f.Y(f.y0)); ctx.lineTo(f.X(x0), f.Y(f.y1)); ctx.stroke();
-      ctx.fillStyle = T.ink; ctx.font = '600 12px "IBM Plex Sans", system-ui, sans-serif';
+      ctx.fillStyle = T.ink; ctx.font = '600 12px "Manrope", system-ui, sans-serif';
       if (xl) { ctx.textAlign = 'right'; ctx.fillText(xl, f.X(f.x1), f.Y(y0) - 6); }
       if (yl) { ctx.textAlign = 'left'; ctx.fillText(yl, f.X(x0) + 6, f.Y(f.y1) + 12); }
       ctx.restore();
@@ -294,10 +294,10 @@
       const cv = document.createElement('canvas'), g = cv.getContext('2d');
       const draw = t => {
         const fs = 64;
-        g.font = '600 ' + fs + 'px "IBM Plex Sans", system-ui, sans-serif';
+        g.font = '600 ' + fs + 'px "Manrope", system-ui, sans-serif';
         const w = Math.ceil(g.measureText(t).width) + 24;
         cv.width = w; cv.height = fs + 24;
-        g.font = '600 ' + fs + 'px "IBM Plex Sans", system-ui, sans-serif';
+        g.font = '600 ' + fs + 'px "Manrope", system-ui, sans-serif';
         g.fillStyle = color || '#222'; g.textBaseline = 'middle';
         g.fillText(t, 12, cv.height / 2);
       };
