@@ -174,3 +174,22 @@ body[data-sec] .btn.ghost { color: var(--accent); border-color: color-mix(in srg
 .ej-card .bar { margin-top: 8px; height: 4px; }
 .ej-done { position: static; justify-self: start; margin: 0 0 4px; }
 @media (min-width: 760px) { .tiles, .ej-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- Inicio: los parciales como bloques editoriales, sin tarjetas ---------- */
+.parc-grid, .parc-grid.three { grid-template-columns: minmax(0, 1fr); gap: 36px; counter-reset: ps; }
+.parc-card { background: transparent; border: 0; border-radius: 0; padding: 0; }
+.pc-top { border-bottom: 2px solid var(--ink); padding-bottom: 10px; }
+.pc-top .over { font-size: .8rem; letter-spacing: .08em; }
+.pc-top h2 { font-size: clamp(1.5rem, 6vw, 1.9rem); }
+.pc-mid { margin: 16px 0 6px; }
+.pc-secs { display: block; margin: 8px 0 12px; counter-reset: ps; }
+.pc-sec { position: relative; display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); column-gap: 12px; align-items: start; min-height: 64px; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; counter-increment: ps; }
+.pc-sec:hover { background: var(--surface-2); border-color: var(--line); }
+.pc-sec .glyph { grid-row: 1 / 3; width: auto; height: auto; border-radius: 0; background: none; color: var(--accent); display: block; font: 800 1.5rem/1.1 var(--serif); font-size: 0; }
+.pc-sec .glyph::before { content: counter(ps); font: 800 1.5rem/1.1 var(--serif); }
+.pc-sec .pcs-t { display: grid; gap: 2px; }
+.pc-sec .pcs-t b { font: 700 1.08rem/1.3 var(--serif); }
+.pc-sec:hover .pcs-t b { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.pc-sec .bar { grid-column: 2; height: 4px; margin-top: 8px; }
+@media (min-width: 1100px) { .parc-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; } }
+@media (min-width: 760px) and (max-width: 1099px) { .parc-grid.three { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
