@@ -19,7 +19,7 @@ Guía de estudio de **Física I** (UTN-FRT), parte de [UTN Ando](https://utn-and
 
 - **37 lecciones** con las fórmulas escritas en MathML, figuras, clases grabadas de la cátedra y un resumen «Para memorizar».
 - **15 trabajos prácticos** (TP 0 a 14 de 2026) con **254 problemas**. Cada problema tiene su respuesta, y los problemas tipo tienen además la resolución paso a paso, un simulador para probarlo y los videos de práctica de la cátedra.
-- **16 exámenes transcriptos y resueltos** (parciales, recuperatorios y un final, de 2017 a 2026), con los dibujos rehechos y la resolución por pasos. Los resultados de 2026 coinciden con las resoluciones publicadas por la cátedra.
+- **39 exámenes transcriptos y resueltos** (parciales, recuperatorios y un final, de 2017 a 2026), con los dibujos rehechos y la resolución por pasos. Los resultados de 2026 coinciden con las resoluciones publicadas por la cátedra.
 - **36 simuladores**, 12 de ellos en **3D** (Three.js): vectores, tiro oblicuo, curva peraltada, montaña rusa, billar, momentos de inercia, polea con masa, carrera de rodadura, patinadora, giróscopo, péndulos y Arquímedes. En 2D hay, entre otros, encuentros, MRUV por tramos, plano inclinado, poleas, choques, vigas, MAS, ondas, prensa hidráulica, Venturi, Snell y lentes.
 - **200 preguntas** con explicación. La que fallás vuelve al final del cuestionario y queda en el **repaso de lo fallado** hasta que la acertás.
 - **Herramientas**: tarjetas de memoria (Leitner) con 101 términos, formulario completo, glosario, buscador (tecla `/`) que también recorre los TP y los exámenes, plan de estudio con cuenta regresiva y bibliografía con los capítulos para cada unidad.
@@ -47,7 +47,7 @@ js/app.js                 barra lateral, navegación, lecciones, TP, exámenes, 
 js/content/_helpers.js    registro de contenido: NEW.add (lecciones), NEW.tp, NEW.examen; m`…`, M`…`, pasos(), lab()
 js/content/l-*.js         lecciones por sección
 js/content/tp-*.js        trabajos prácticos (p1, p2 y final)
-js/content/ex-*.js        exámenes resueltos
+js/content/ex-*.js        exámenes resueltos (ex-rec-*.js: recuperatorios y parciales 2022-2025)
 js/content/glosario.js    términos del glosario y de las tarjetas
 js/content/paginas.js     formulario y bibliografía
 js/labs/core.js           motor de simuladores: controles, lienzo 2D con gráficos y escena 3D
