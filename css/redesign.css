@@ -259,3 +259,11 @@ body[data-sec] .btn.ghost { color: var(--accent); border-color: color-mix(in srg
 /* Color por defecto fuera de una sección (inicio, simuladores, herramientas): el azul de la teoría */
 :root, :root[data-theme="dark"], :root:not([data-theme="light"]) { --accent: var(--teo); --accent-ink: var(--on-c); --accent-soft: color-mix(in srgb, var(--teo) 14%, var(--surface)); }
 .lab-hero .btn { background: var(--sim) !important; border-color: var(--sim) !important; color: var(--on-c) !important; }
+
+/* ---------- Simuladores: pestañas 1.er parcial / 2.º parcial / Final ---------- */
+.lab-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; background: var(--surface-2); border-radius: 14px; padding: 4px; margin: 22px 0 8px; position: sticky; top: calc(var(--bar-h) + 6px); z-index: 5; }
+.lab-tabs button { min-height: 48px; border: 0; border-radius: 11px; background: none; color: var(--ink-2); font: 700 .9rem var(--sans); cursor: pointer; padding: 0 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+.lab-tabs button small { font: 600 .75rem var(--sans); opacity: .8; }
+.lab-tabs button:hover:not(.on) { color: var(--ink); }
+.lab-tabs button.on { background: var(--sim); color: var(--on-c); }
+@media (min-width: 640px) { .lab-tabs { max-width: 520px; } }

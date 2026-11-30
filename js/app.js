@@ -372,10 +372,12 @@
   const labTile = k => '<a class="tile lab-tile sec-' + LABS[k].sec + '" href="#/lab/' + k + '"><span class="over">' + SECS[LABS[k].sec].name + (LABS[k].d3 ? ' · <b class="tag3d">3D</b>' : '') + '</span><h3>' + LABS[k].title + '</h3><p>' + LABS[k].desc + '</p></a>';
   function labsPage() {
     return page('Simuladores', 'Para tocar y ver qué pasa', 'Cada ley de la materia en un simulador: cambiá los datos, mirá el movimiento y compará con lo que da la cuenta. Los marcados 3D se giran arrastrando y se acercan con la rueda del mouse.',
-      labHero() + Object.keys(PARC).map(p => {
-        const ks = Object.keys(LABS).filter(k => !LABS[k].hidden && PARC[p].secs.indexOf(LABS[k].sec) >= 0);
-        return ks.length ? '<h2 class="sub">' + PARC[p].name + '</h2><div class="lab-rows">' + ks.map(labRow).join('') + '</div>' : '';
-      }).join(''));
+      labHero() + (() => {
+        const labsOf = p => Object.keys(LABS).filter(k => !LABS[k].hidden && PARC[p].secs.indexOf(LABS[k].sec) >= 0);
+        const tab = PARC[store.labTab] ? store.labTab : 'p1';
+        return '<div class="lab-tabs" role="tablist" aria-label="Parcial">' + Object.keys(PARC).map(p => '<button type="button" role="tab" class="' + (p === tab ? 'on' : '') + '" aria-selected="' + (p === tab) + '" data-labtab="' + p + '">' + PARC[p].short + '<small>' + labsOf(p).length + '</small></button>').join('') + '</div>' +
+          '<div class="lab-rows">' + labsOf(tab).map(labRow).join('') + '</div>';
+      })());
   }
   const labRow = k => '<a class="lab-row" href="#/lab/' + k + '"><div class="il">' + ((window.LILL || {})[k] || '') + '</div><div class="lr-t"><h3>' + LABS[k].title + (LABS[k].d3 ? ' <b class="tag3d">3D</b>' : '') + '</h3><p>' + LABS[k].desc + '</p><span class="tag">' + SECS[LABS[k].sec].name + '</span></div><span class="lr-go">Probar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>';
   const labHero = () => !LABS.tiro3d ? '' : '<a class="lab-hero" href="#/lab/tiro3d"><div class="lh-t"><span class="over">Para empezar · 3D</span><h2>' + LABS.tiro3d.title + '</h2><p>' + LABS.tiro3d.desc + '</p><span class="btn">Abrir el simulador</span></div><div class="il lh-il">' + ((window.LILL || {}).tiro3d || '') + '</div></a>';
@@ -669,6 +671,8 @@
   }
 
   main.addEventListener('click', e => {
+    const lt = e.target.closest('[data-labtab]');
+    if (lt) { store.labTab = lt.dataset.labtab; save(); draw(); return; }
     const opt = e.target.closest('.opt');
     if (opt && quiz) { answer(+opt.dataset.o); return; }
     if (e.target.id === 'next-btn' && quiz) { quiz.pos++; draw(); window.scrollTo(0, 0); return; }
