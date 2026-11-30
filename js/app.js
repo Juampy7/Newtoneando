@@ -372,11 +372,13 @@
   const labTile = k => '<a class="tile lab-tile sec-' + LABS[k].sec + '" href="#/lab/' + k + '"><span class="over">' + SECS[LABS[k].sec].name + (LABS[k].d3 ? ' · <b class="tag3d">3D</b>' : '') + '</span><h3>' + LABS[k].title + '</h3><p>' + LABS[k].desc + '</p></a>';
   function labsPage() {
     return page('Simuladores', 'Para tocar y ver qué pasa', 'Cada ley de la materia en un simulador: cambiá los datos, mirá el movimiento y compará con lo que da la cuenta. Los marcados 3D se giran arrastrando y se acercan con la rueda del mouse.',
-      Object.keys(PARC).map(p => '<h2 class="sub">' + PARC[p].name + '</h2>' + PARC[p].secs.map(s => {
-        const ks = Object.keys(LABS).filter(k => !LABS[k].hidden && LABS[k].sec === s);
-        return ks.length ? '<h3 class="sub3 sec-' + s + '"><span class="dot"></span>' + SECS[s].name + '</h3><div class="tiles">' + ks.map(labTile).join('') + '</div>' : '';
-      }).join('')).join(''));
+      labHero() + Object.keys(PARC).map(p => {
+        const ks = Object.keys(LABS).filter(k => !LABS[k].hidden && PARC[p].secs.indexOf(LABS[k].sec) >= 0);
+        return ks.length ? '<h2 class="sub">' + PARC[p].name + '</h2><div class="lab-rows">' + ks.map(labRow).join('') + '</div>' : '';
+      }).join(''));
   }
+  const labRow = k => '<a class="lab-row" href="#/lab/' + k + '"><div class="il">' + ((window.LILL || {})[k] || '') + '</div><div class="lr-t"><h3>' + LABS[k].title + (LABS[k].d3 ? ' <b class="tag3d">3D</b>' : '') + '</h3><p>' + LABS[k].desc + '</p><span class="tag">' + SECS[LABS[k].sec].name + '</span></div><span class="lr-go">Probar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>';
+  const labHero = () => !LABS.tiro3d ? '' : '<a class="lab-hero" href="#/lab/tiro3d"><div class="lh-t"><span class="over">Para empezar · 3D</span><h2>' + LABS.tiro3d.title + '</h2><p>' + LABS.tiro3d.desc + '</p><span class="btn">Abrir el simulador</span></div><div class="il lh-il">' + ((window.LILL || {}).tiro3d || '') + '</div></a>';
   function labPage(id) {
     if (!LABS[id] || LABS[id].hidden) return notFound();
     const L = LABS[id];
